@@ -1,5 +1,5 @@
 // ==========================================
-// main.js - Loop Principal (v0.7 - Ultra)
+// main.js - Loop Principal (v0.8 - Ultra)
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
@@ -78,7 +78,6 @@ function gameLoop(now) {
     
     // 1. Chão e Texturas
     drawGround(ctx, camera.x, camera.y);
-    drawGrassTufts(ctx, camera.x, camera.y);
     
     // 2. Água
     drawLake(ctx, camera.x, camera.y, state.time);
@@ -87,14 +86,13 @@ function gameLoop(now) {
     for (const h of houses) drawHouse(ctx, h, camera.x, camera.y);
     for (const r of rocks) drawRock(ctx, r, camera.x, camera.y);
     for (const t of trees) drawTree(ctx, t, camera.x, camera.y);
-    for (const c of cacti) drawCactus(ctx, c, camera.x, camera.y);
+    
+    // 4. Grama
+    drawGrassTufts(ctx, camera.x, camera.y);
 
-    // 4. Entidades
+    // 5. Entidades
     horse.draw(ctx, camera.x, camera.y);
     player.draw(ctx, camera.x, camera.y, state.mounted);
-
-    // 5. Iluminação e Efeitos
-    drawLighting(ctx, camera.x, camera.y, player.x, player.y);
 
     // HUD
     staminaFill.style.width = (state.stamina / state.maxStamina * 100) + '%';
