@@ -1,5 +1,5 @@
 // ==========================================
-// main.js - Loop Principal (v0.6.2 - Spawn Seguro)
+// main.js - Loop Principal (v0.7 - Ultra)
 // ==========================================
 
 const canvas = document.getElementById('gameCanvas');
@@ -19,9 +19,9 @@ const state = {
     time: 0
 };
 
-// NOVO SPAWN: Meio do mapa, longe de casas e do lago (área aberta)
-const player = new Player(1200, 800);
-const horse = new Horse(1250, 800);
+// Spawn na entrada da cidade (longe das casas)
+const player = new Player(800, 1200);
+const horse = new Horse(850, 1200);
 
 function resize() {
     canvas.width = window.innerWidth;
@@ -36,11 +36,10 @@ window.addEventListener('keydown', (e) => {
 
     if (key === 'e') {
         const dist = Math.hypot(player.x - horse.x, player.y - horse.y);
-        if (dist < 100) { // Aumentei um pouco a distância para facilitar
+        if (dist < 100) {
             state.mounted = !state.mounted;
             horse.isMounted = state.mounted;
             if (!state.mounted) {
-                // Ao desmontar, o jogador desce para o lado de baixo do cavalo
                 player.x = horse.x;
                 player.y = horse.y + 40;
             }
@@ -77,16 +76,25 @@ function gameLoop(now) {
     // Renderização
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
+    // 1. Chão e Texturas
     drawGround(ctx, camera.x, camera.y);
     drawGrassTufts(ctx, camera.x, camera.y);
+    
+    // 2. Água
     drawLake(ctx, camera.x, camera.y, state.time);
 
+    // 3. Estruturas
     for (const h of houses) drawHouse(ctx, h, camera.x, camera.y);
     for (const r of rocks) drawRock(ctx, r, camera.x, camera.y);
     for (const t of trees) drawTree(ctx, t, camera.x, camera.y);
+    for (const c of cacti) drawCactus(ctx, c, camera.x, camera.y);
 
+    // 4. Entidades
     horse.draw(ctx, camera.x, camera.y);
     player.draw(ctx, camera.x, camera.y, state.mounted);
+
+    // 5. Iluminação e Efeitos
+    drawLighting(ctx, camera.x, camera.y, player.x, player.y);
 
     // HUD
     staminaFill.style.width = (state.stamina / state.maxStamina * 100) + '%';
